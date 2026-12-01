@@ -34,10 +34,6 @@ if not user:
 balance = fetch_balance(jwt) or {}
 user_for_shell = {**user, "credits": balance.get("credits")}
 
-# --- Isolated per-agent session state -------------------------------------
-# Every agent workspace (chat / coding / search / rag) keeps its own
-# conversation id + message list under a namespaced key so switching agents
-# never leaks another agent's messages into view.
 conv_key = f"{AGENT_KEY}_conv_id"
 msgs_key = f"{AGENT_KEY}_messages"
 
@@ -50,27 +46,29 @@ if msgs_key not in st.session_state or st.session_state[msgs_key] is None:
     else:
         st.session_state[msgs_key] = []
 
-# Only this agent's own history - never mixed with coding/search/rag sessions
 all_convs = fetch_conversations(jwt) or []
 chat_convs = [c for c in all_convs if c.get("agent_type") == "chat"]
 
 render_sidebar(
     active=AGENT_KEY, user=user_for_shell, sessions=chat_convs,
-    on_new_label="New Chat", active_session_id=st.session_state[conv_key],
+    on_new_label="New chat", active_session_id=st.session_state[conv_key],
 )
 
-render_topbar(icon="💬", title="AI Chat Agent", subtitle="Your general-purpose AI assistant", user=user_for_shell)
+render_topbar(icon="chat", title="AI Chat", subtitle="Streaming conversational assistant", user=user_for_shell)
 st.markdown("<div class='nova-page-header-spacer'></div>", unsafe_allow_html=True)
 
-messages_container = st.container(height=560, border=False)
+messages_container = st.container(height=540, border=True)
 
 with messages_container:
     if not st.session_state[msgs_key]:
-        st.markdown("<div style='text-align:center; color: var(--text-secondary); padding-top: 120px;'>Start a new conversation below 👋</div>", unsafe_allow_html=True)
+        st.markdown(
+            "<div style='text-align:center; color: var(--text-muted); padding-top: 140px; font-size: 14px;'>Enter a prompt below to start a conversation</div>",
+            unsafe_allow_html=True,
+        )
     for msg in st.session_state[msgs_key]:
         render_message(msg["role"], msg["content"])
 
-if prompt := st.chat_input("Message NovaAgent..."):
+if prompt := st.chat_input("Message AI Chat"):
     st.session_state[msgs_key].append({"role": "user", "content": prompt})
     with messages_container:
         render_message("user", prompt)
@@ -120,8 +118,6 @@ if prompt := st.chat_input("Message NovaAgent..."):
                 st.stop()
             except Exception as e:
                 st.error(f"Error: {e!s}")
-                import traceback
-                st.error(traceback.format_exc())
                 st.stop()
 
     st.rerun()

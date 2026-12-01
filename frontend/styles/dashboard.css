@@ -1,65 +1,142 @@
-.agent-card-hover:hover {
-  transform: translateY(-4px);
-  background-color: var(--bg-card) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+/* ===== Dashboard ===== */
+.nova-page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.nova-page-title {
+  font-size: 28px !important;
+  font-weight: 500 !important;
+  line-height: 32px !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text-primary);
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.nova-page-meta {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-muted);
 }
 
 .dashboard-section-title {
-  font-size: 20px;
-  font-weight: 600;
-  margin-top: 32px;
-  margin-bottom: 16px;
-  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  margin-top: 28px;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
 }
 
+/* Stat cards — pure numbers, label, tabular alignment */
+.nova-stat-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nova-stat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.nova-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-primary);
+}
+.nova-stat-delta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+
+/* Agent cards */
+.nova-agent-card {
+  background-color: var(--bg-card);
+  padding: 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  text-align: left;
+  margin-bottom: 8px;
+  min-height: 112px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.nova-agent-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.nova-agent-card-icon {
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.nova-agent-card-name {
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--text-primary);
+}
+.nova-agent-card-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 18px;
+}
+
+/* Activity feed rows — consistent height and aligned right column */
 .activity-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px;
+  gap: 12px;
+  padding: 12px 0;
   border-bottom: 1px solid var(--border);
 }
-
 .activity-item:last-child {
   border-bottom: none;
+  padding-bottom: 0;
 }
-
+.activity-item:first-child {
+  padding-top: 4px;
+}
+.activity-main {
+  min-width: 0;
+  flex: 1;
+}
 .activity-title {
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 .activity-meta {
   font-size: 12px;
-  color: var(--text-secondary);
+  color: var(--text-muted);
+  margin-top: 2px;
 }
-
-/* ===== New dashboard shell additions ===== */
-.nova-welcome-banner {
-  background: linear-gradient(120deg, rgba(79,125,243,0.14), rgba(109,94,247,0.10));
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 28px 32px;
-  margin-bottom: 20px;
+.activity-date {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
-.nova-welcome-greeting { font-size: 24px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
-.nova-welcome-greeting .accent { color: var(--accent-primary); }
-.nova-welcome-sub { font-size: 14px; color: var(--text-secondary); margin-bottom: 18px; }
-
-.nova-agent-card {
-  background-color: var(--bg-secondary);
-  padding: 22px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border);
-  transition: all 0.2s;
-  text-align: left;
-  margin-bottom: 6px;
-}
-.nova-agent-card-icon {
-  width: 40px; height: 40px; border-radius: 10px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 18px; margin-bottom: 14px;
-}
-.nova-agent-card-name { font-weight: 700; font-size: 15px; color: var(--text-primary); margin-bottom: 6px; }
-.nova-agent-card-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; }

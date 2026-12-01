@@ -1,134 +1,228 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 :root {
-  --bg-primary: #0B0F19;
-  --bg-secondary: #111827;
-  --bg-card: #151C2C;
-  --bg-sidebar: #0F172A;
-  --accent-primary: #4F7DF3;
-  --accent-secondary: #6D5EF7;
-  --accent-gradient: linear-gradient(135deg, #4F7DF3, #6D5EF7);
-  --border: rgba(255, 255, 255, 0.06);
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --success: #22C55E;
-  --warning: #F59E0B;
-  --danger: #EF4444;
-  --radius-card: 20px;
-  --radius-button: 12px;
-  --space-unit: 8px;
-  --font-family: 'Inter', sans-serif;
-  --primary-color: #4F7DF3;
+  /* Graphite neutral ramp */
+  --bg-sidebar: #0F0F10;
+  --bg-primary: #141415;
+  --bg-card: #19191B;
+  --bg-secondary: #232325;
+
+  /* Quiet hairline borders (8% & 14% primary text) */
+  --border: rgba(237, 237, 237, 0.08);
+  --border-strong: rgba(237, 237, 237, 0.14);
+
+  /* Three text roles */
+  --text-primary: #EDEDED;
+  --text-secondary: #A1A1A6;
+  --text-muted: #85858B;
+
+  /* Single Steel Cobalt accent & semantic tones */
+  --accent-primary: #3B82F6;
+  --accent-dim: rgba(59, 130, 246, 0.14);
+  --primary-color: #3B82F6;
+  --success: #4CC38A;
+  --warning: #D97706;
+  --danger: #E5484D;
+
+  /* Radii (4px grid & nested math) */
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-button: 8px;
+  --radius-tag: 4px;
+
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-mid: 200ms;
 }
 
 .block-container {
-  padding-top: 2rem !important;
-  padding-bottom: 3rem !important;
-  max-width: 1400px;
+  padding-top: 24px !important;
+  padding-bottom: 32px !important;
+  padding-left: 32px !important;
+  padding-right: 32px !important;
+  max-width: 1440px !important;
 }
 
 html, body, [class*="css"] {
   font-family: var(--font-family);
 }
 
-body {
+h1, h2, h3 {
+  font-weight: 500 !important;
+}
+
+body, .stApp {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  font-family: var(--font-family);
   margin: 0;
   padding: 0;
 }
 
-/* Streamlit specific overrides */
-.stApp {
-  background-color: var(--bg-primary);
+/* Tabular numbers utility */
+.nova-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.stButton>button {
-  border-radius: var(--radius-button);
+/* Brand mark */
+.nova-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.nova-brand-wordmark {
+  font-family: var(--font-family);
   font-weight: 600;
-  transition: all 0.2s ease-out;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--text-primary);
 }
 
-/* Hide Streamlit default sidebar nav */
-[data-testid="stSidebarNav"] {
-  display: none !important;
+/* Signature 4px live dot */
+.nova-status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--accent-primary);
+  flex-shrink: 0;
+}
+.nova-status-dot.live {
+  background-color: var(--success);
 }
 
-/* Hide the entire sidebar ONLY on the login page via the injected marker */
-.stApp:has(#login-page-marker) section[data-testid="stSidebar"] {
-  display: none !important;
-}
-.stApp:has(#login-page-marker) [data-testid="collapsedControl"] {
-  display: none !important;
+/* Streamlit Buttons — calm, deliberate, no transition-all */
+.stButton > button,
+.stDownloadButton > button,
+.stLinkButton > a {
+  border-radius: var(--radius-control) !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  min-height: 36px !important;
+  padding: 6px 14px !important;
+  transition: background-color var(--dur-fast) var(--ease),
+              border-color var(--dur-fast) var(--ease),
+              color var(--dur-fast) var(--ease),
+              transform var(--dur-fast) var(--ease) !important;
 }
 
-
-
-/* Hide Streamlit deploy and menu chrome */
-#MainMenu {
-  visibility: hidden;
+.stButton > button:active {
+  transform: scale(0.98);
 }
-header {
-  visibility: hidden;
+
+.stButton > button[kind="primary"],
+.stButton > button[data-testid="stBaseButton-primary"] {
+  background-color: var(--text-primary) !important;
+  color: var(--bg-primary) !important;
+  border: 1px solid var(--text-primary) !important;
 }
+.stButton > button[kind="primary"]:hover,
+.stButton > button[data-testid="stBaseButton-primary"]:hover {
+  background-color: #DCDCE0 !important;
+  border-color: #DCDCE0 !important;
+}
+
+.stButton > button[kind="secondary"],
+.stButton > button[data-testid="stBaseButton-secondary"],
+.stDownloadButton > button,
+.stLinkButton > a {
+  background-color: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border: 1px solid var(--border) !important;
+}
+.stButton > button[kind="secondary"]:hover,
+.stButton > button[data-testid="stBaseButton-secondary"]:hover,
+.stDownloadButton > button:hover,
+.stLinkButton > a:hover {
+  background-color: #2B2B2E !important;
+  border-color: var(--border-strong) !important;
+}
+
+/* Bordered containers used as panels/cards (replaces broken split-div html) */
+[data-testid="stVerticalBlockBorderWrapper"] {
+  background-color: var(--bg-card) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-card) !important;
+  padding: 20px !important;
+}
+
+/* Text inputs & textareas */
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] > div {
+  background-color: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-control) !important;
+  color: var(--text-primary) !important;
+  font-size: 14px !important;
+  box-shadow: none !important;
+  transition: border-color var(--dur-fast) var(--ease) !important;
+}
+.stTextInput input:focus,
+.stTextArea textarea:focus {
+  border-color: var(--accent-primary) !important;
+  box-shadow: none !important;
+}
+
+/* Hide Streamlit default sidebar nav & chrome */
+[data-testid="stSidebarNav"],
+#MainMenu,
+header[data-testid="stHeader"],
 footer {
-  visibility: hidden;
+  display: none !important;
 }
 
-/* ===== Shared UI Components ===== */
-
-.nova-panel {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 22px;
-}
-.nova-panel-title { font-weight: 700; font-size: 15px; color: var(--text-primary); margin-bottom: 14px; }
-
-.btn-primary {
-  width: 100%;
-  background: var(--accent-gradient);
-  color: white;
-  border: none;
-  padding: 13px;
-  border-radius: var(--radius-button);
-  font-weight: 600;
-  font-size: 15px;
-  cursor: pointer;
-  margin-bottom: 20px;
-  text-decoration: none;
-  display: block;
-  text-align: center;
-  box-sizing: border-box;
-}
-.btn-primary:disabled {
-  cursor: not-allowed;
-  opacity: 0.85;
+/* Hide sidebar ONLY on login page */
+.stApp:has(#login-page-marker) section[data-testid="stSidebar"],
+.stApp:has(#login-page-marker) [data-testid="collapsedControl"],
+.stApp:has(#login-page-marker) [data-testid="stSidebarCollapseButton"] {
+  display: none !important;
 }
 
-.btn-dev {
-  background-color: transparent;
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
+/* Shared panel typography */
+.nova-panel-title {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
 }
 
+/* Google CTA button (login page) */
 .btn-google {
-  background: #FFFFFF !important;
-  color: #1F2937 !important;
+  background: var(--text-primary) !important;
+  color: var(--bg-primary) !important;
   border: none !important;
   width: 100%;
-  padding: 12px !important;
-  border-radius: var(--radius-button) !important;
-  font-weight: 600;
+  height: 44px;
+  padding: 0 16px !important;
+  border-radius: var(--radius-control) !important;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  font-size: 15px;
+  gap: 10px;
+  font-size: 14px;
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
 }
-
-.btn-google:hover { background: #F1F5F9 !important; }
-.google-icon { width: 20px; height: 20px; }
-
+.btn-google:hover {
+  background: #DCDCE0 !important;
+}
+.btn-dev {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-secondary) !important;
+}
+.btn-dev:hover {
+  background: #2B2B2E !important;
+  color: var(--text-primary) !important;
+}
+.google-icon { width: 18px; height: 18px; }

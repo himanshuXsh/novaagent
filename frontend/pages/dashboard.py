@@ -1,3 +1,5 @@
+import datetime
+import html
 
 import streamlit as st
 
@@ -31,13 +33,16 @@ def load_core_metrics(token):
         fetch_balance(token),
     )
 
+
 @st.cache_data(ttl=60)
 def load_charts_data(token):
     return fetch_dashboard_charts(token)
 
+
 @st.cache_data(ttl=60)
 def load_activity_data(token):
     return fetch_dashboard_activity(token)
+
 
 user, metrics, balance = load_core_metrics(jwt)
 
@@ -49,74 +54,100 @@ credits = (balance or {}).get("credits", metrics.get("credits", 0))
 user_for_shell = {**user, "credits": credits}
 
 render_sidebar(active="dashboard", user=user_for_shell)
-render_topbar(icon="🏠", title="Dashboard", subtitle="", user=user_for_shell,
-              search_placeholder="Search anything...")
+render_topbar(
+    icon="dashboard",
+    title="Dashboard",
+    subtitle="",
+    user=user_for_shell,
+    search_placeholder="Search",
+)
 
-st.markdown("<div class='nova-page-header-spacer'></div>", unsafe_allow_html=True)
-
-name = (user.get("name") or "there").split(" ")[0]
+today_label = datetime.date.today().strftime("%B %Y")
 st.markdown(f"""
-<div class="nova-welcome-banner">
-  <div class="nova-welcome-greeting">Good to see you, <span class="accent">{name}</span> 👋</div>
-  <div class="nova-welcome-sub">Welcome back to your AI workspace.</div>
+<div class="nova-page-header">
+  <h1 class="nova-page-title">Workspace overview</h1>
+  <span class="nova-page-meta">{today_label}</span>
 </div>
 """, unsafe_allow_html=True)
 
 col1, col2, col3, col4 = st.columns(4)
 with col1:
-    render_metric_card_icon("⚡", credits, "Credits Left", bg="rgba(79,125,243,0.15)")
+    render_metric_card_icon("credits", credits, "Credits left", "100 monthly allowance")
 with col2:
-    render_metric_card_icon("💬", metrics.get("conversations", 0), "Conversations", bg="rgba(109,94,247,0.15)")
+    render_metric_card_icon("chat", metrics.get("conversations", 0), "Conversations", "Across all agents")
 with col3:
-    render_metric_card_icon("📨", metrics.get("messages", 0), "Messages Sent", bg="rgba(34,197,94,0.15)")
+    render_metric_card_icon("messages", metrics.get("messages", 0), "Messages sent", "Prompts & responses")
 with col4:
-    render_metric_card_icon("📁", metrics.get("files", 0), "Files Processed", bg="rgba(245,158,11,0.15)")
+    render_metric_card_icon("files", metrics.get("files", 0), "Files processed", "Indexed for RAG")
 
-st.markdown("<div class='dashboard-section-title'>Choose an Agent</div>", unsafe_allow_html=True)
+st.markdown("<div class='dashboard-section-title'>Agents</div>", unsafe_allow_html=True)
 
-agents = [
-    ("AI Chat", "Smart conversations with AI", "💬", "pages/chat.py", "rgba(79,125,243,0.15)"),
-    ("Coding Agent", "Write, debug & optimize code", "💻", "pages/coding.py", "rgba(34,197,94,0.15)"),
-    ("Search Agent", "Search the web & get real-time insights", "🔍", "pages/search.py", "rgba(109,94,247,0.15)"),
-    ("RAG Assistant", "Chat with your documents", "📚", "pages/rag.py", "rgba(245,158,11,0.15)"),
-    ("Image Generator", "Create stunning images with AI", "🖼️", "pages/images.py", "rgba(236,72,153,0.15)"),
+top_agents = [
+    ("AI Chat", "Conversational assistant with streaming responses", "chat", "pages/chat.py"),
+    ("Coding Agent", "Generate, debug, and review code with artifact preview", "coding", "pages/coding.py"),
+    ("Search Agent", "Live web lookup with inline source citations", "search", "pages/search.py"),
+]
+bottom_agents = [
+    ("RAG Assistant", "Index PDFs and ask questions against document chunks", "rag", "pages/rag.py"),
+    ("Image Generator", "Create images from text prompts with gallery history", "images", "pages/images.py"),
 ]
 
-cols = st.columns(3)
-for i, (name_a, desc, icon, page, bg) in enumerate(agents):
-    with cols[i % 3]:
-        render_agent_card_nav(name_a, desc, icon, page, bg)
+row1 = st.columns(3)
+for idx, (name_a, desc, icon_name, page) in enumerate(top_agents):
+    with row1[idx]:
+        render_agent_card_nav(name_a, desc, icon_name, page)
 
-st.markdown("<div class='dashboard-section-title'>Analytics & Activity</div>", unsafe_allow_html=True)
+row2 = st.columns(2)
+for idx, (name_a, desc, icon_name, page) in enumerate(bottom_agents):
+    with row2[idx]:
+        render_agent_card_nav(name_a, desc, icon_name, page)
+
+st.markdown("<div class='dashboard-section-title'>Usage and recent activity</div>", unsafe_allow_html=True)
 
 chart_col, activity_col = st.columns([2, 1])
 
 with chart_col:
-    st.markdown("<div class='nova-panel'>", unsafe_allow_html=True)
-    st.markdown("<div class='nova-panel-title'>Credits Usage</div>", unsafe_allow_html=True)
-    with st.spinner("Loading charts..."):
-        charts = load_charts_data(jwt)
-        render_usage_chart((charts or {}).get("usage"))
-    st.markdown("</div>", unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown("<div class='nova-panel-title'>Credits usage (30 days)</div>", unsafe_allow_html=True)
+        with st.spinner("Loading usage..."):
+            charts = load_charts_data(jwt)
+            render_usage_chart((charts or {}).get("usage"))
+
+AGENT_LABELS = {
+    "chat": "AI Chat",
+    "coding": "Coding Agent",
+    "search": "Search Agent",
+    "rag": "RAG Assistant",
+    "images": "Image Generator",
+}
 
 with activity_col:
-    st.markdown("<div class='nova-panel' style='height:100%;'>", unsafe_allow_html=True)
-    st.markdown("<div class='nova-panel-title'>Recent Activity</div>", unsafe_allow_html=True)
-    with st.spinner("Loading activity..."):
-        activity = load_activity_data(jwt)
-        if not activity:
-            st.markdown("<div style='color: var(--text-secondary); font-size: 13px;'>No recent activity yet.</div>", unsafe_allow_html=True)
-        else:
-            for item in activity:
-                st.markdown(f"""
-    <div class='activity-item'>
-    <div>
-    <div class='activity-title'>{item.get('title')}</div>
-    <div class='activity-meta'>Agent: {item.get('agent_type')}</div>
-    </div>
-    <div class='activity-meta'>{(item.get('created_at') or '')[:10]}</div>
-    </div>
-                """, unsafe_allow_html=True)
-    st.markdown("</div>", unsafe_allow_html=True)
-
-
+    with st.container(border=True):
+        st.markdown("<div class='nova-panel-title'>Recent activity</div>", unsafe_allow_html=True)
+        with st.spinner("Loading activity..."):
+            activity = load_activity_data(jwt)
+            if not activity:
+                st.markdown(
+                    "<div style='color: var(--text-muted); font-size: 13px; padding: 12px 0;'>No recent activity yet</div>",
+                    unsafe_allow_html=True,
+                )
+            else:
+                for item in activity[:6]:
+                    raw_title = (item.get("title") or "Untitled").strip()
+                    if len(raw_title) >= 32 and raw_title.count("-") >= 4 and " " not in raw_title:
+                        display_title = f"Indexed PDF ({raw_title[:8]})"
+                    elif raw_title in (".", ""):
+                        display_title = "Prompt run"
+                    else:
+                        display_title = raw_title
+                    agent_label = AGENT_LABELS.get(item.get("agent_type"), item.get("agent_type") or "Agent")
+                    date_str = (item.get("created_at") or "")[:10]
+                    st.markdown(f"""
+<div class='activity-item'>
+  <div class='activity-main'>
+    <div class='activity-title'>{html.escape(display_title)}</div>
+    <div class='activity-meta'>{html.escape(agent_label)}</div>
+  </div>
+  <div class='activity-date'>{html.escape(date_str)}</div>
+</div>
+                    """, unsafe_allow_html=True)

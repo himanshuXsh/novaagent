@@ -3,6 +3,7 @@ import streamlit as st
 st.set_page_config(layout="wide", initial_sidebar_state="expanded")
 
 from frontend.components.chat.message_renderer import render_message
+from frontend.components.coding.artifact_panel import render_artifact_panel
 from frontend.components.layout.shell import render_sidebar, render_topbar
 from frontend.utils.api_client import (
     fetch_balance,
@@ -50,26 +51,34 @@ coding_convs = [c for c in all_convs if c.get("agent_type") == "coding"]
 
 render_sidebar(
     active=AGENT_KEY, user=user_for_shell, sessions=coding_convs,
-    on_new_label="New Coding Session", active_session_id=st.session_state[conv_key],
+    on_new_label="New session", active_session_id=st.session_state[conv_key],
 )
 
-render_topbar(icon="💻", title="Coding Agent", subtitle="Your AI pair programmer", user=user_for_shell)
+render_topbar(icon="coding", title="Coding Agent", subtitle="Code generation, debugging, and artifact preview", user=user_for_shell)
 st.markdown("<div class='nova-page-header-spacer'></div>", unsafe_allow_html=True)
 
-messages_container = st.container(height=560, border=False)
+chat_col, artifact_col = st.columns([1.15, 1])
 
-with messages_container:
-    if not st.session_state[msgs_key]:
-        st.markdown("<div style='text-align:center; color: var(--text-secondary); padding-top: 120px;'>Ask for a script, component, or code review 👨‍💻</div>", unsafe_allow_html=True)
-    for msg in st.session_state[msgs_key]:
-        render_message(msg["role"], msg["content"])
+with chat_col:
+    messages_container = st.container(height=520, border=True)
+    with messages_container:
+        if not st.session_state[msgs_key]:
+            st.markdown(
+                "<div style='text-align:center; color: var(--text-muted); padding-top: 140px; font-size: 14px;'>Describe a function, fix, or component to generate code</div>",
+                unsafe_allow_html=True,
+            )
+        for msg in st.session_state[msgs_key]:
+            render_message(msg["role"], msg["content"])
 
-if prompt := st.chat_input("Ask the coding agent anything..."):
+with artifact_col:
+    render_artifact_panel(st.session_state.get("current_artifact"))
+
+if prompt := st.chat_input("Describe what to build or debug"):
     st.session_state[msgs_key].append({"role": "user", "content": prompt})
 
     with messages_container:
         render_message("user", prompt)
-        with st.spinner("Writing code..."):
+        with st.spinner("Generating code..."):
             resp = generate_code(jwt, prompt, st.session_state[conv_key])
 
             if resp:
@@ -94,4 +103,3 @@ if prompt := st.chat_input("Ask the coding agent anything..."):
                     st.rerun()
             else:
                 st.error("Failed to generate code.")
-

@@ -4,7 +4,7 @@ import streamlit as st
 
 st.set_page_config(
     page_title="NovaAgent",
-    page_icon="🤖",
+    page_icon="N",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -34,10 +34,9 @@ load_css("settings.css")
 query_params = st.query_params
 if "jwt" in query_params:
     st.session_state["jwt"] = query_params.get("jwt")
-    # clear params
     st.query_params.clear()
 
-# Simple Routing
+# Routing
 if "jwt" not in st.session_state:
     st.switch_page("pages/login.py")
 else:

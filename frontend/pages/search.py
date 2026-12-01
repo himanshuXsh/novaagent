@@ -1,4 +1,9 @@
+import json
+import os
+
+import requests
 import streamlit as st
+from sseclient import SSEClient
 
 st.set_page_config(layout="wide", initial_sidebar_state="expanded")
 
@@ -6,16 +11,11 @@ from frontend.components.layout.shell import render_sidebar, render_topbar
 from frontend.components.search.result_card import render_result_card
 from frontend.utils.api_client import fetch_balance, fetch_conversations, fetch_messages, fetch_user_profile
 from frontend.utils.css_loader import load_all_css
-import requests
-import json
-from sseclient import SSEClient
-import os
 
 load_all_css()
 
 
 def render_search():
-
     if "jwt" not in st.session_state:
         st.switch_page("app.py")
 
@@ -26,16 +26,13 @@ def render_search():
         st.session_state.clear()
         st.switch_page("app.py")
 
-
-    
     balance = fetch_balance(jwt) or {}
     user_for_shell = {**user, "credits": balance.get("credits")}
-
     conversations = fetch_conversations(jwt, agent_type="search")
-    
+
     if "search_conv_id" not in st.session_state:
         st.session_state["search_conv_id"] = None
-        
+
     if "search_result" not in st.session_state:
         st.session_state["search_result"] = None
 
@@ -44,40 +41,39 @@ def render_search():
         assistant_msg = next((m for m in reversed(msgs) if m["role"] == "assistant"), None)
         if assistant_msg:
             try:
-                data = json.loads(assistant_msg["content"])
-                st.session_state["search_result"] = data
-            except:
+                st.session_state["search_result"] = json.loads(assistant_msg["content"])
+            except Exception:
                 pass
 
-    render_sidebar(active="search", user=user_for_shell, sessions=conversations, on_new_label="New Search", active_session_id=st.session_state["search_conv_id"])
-    render_topbar(icon="🔍", title="Search Agent", subtitle="Real-time web search with AI insights", user=user_for_shell)
+    render_sidebar(
+        active="search",
+        user=user_for_shell,
+        sessions=conversations,
+        on_new_label="New search",
+        active_session_id=st.session_state["search_conv_id"],
+    )
+    render_topbar(icon="search", title="Search Agent", subtitle="Live web retrieval with cited synthesis", user=user_for_shell)
     st.markdown("<div class='nova-page-header-spacer'></div>", unsafe_allow_html=True)
 
-    st.markdown("<div class='search-container'>", unsafe_allow_html=True)
-
-    # Search Input
-    query = st.chat_input("Ask anything (e.g. 'Latest news in AI')")
-
+    query = st.chat_input("Search the web")
 
     if query:
         st.session_state["search_result"] = {"sources": [], "images": [], "answer": ""}
         with st.spinner("Searching and synthesizing..."):
-            # API_BASE_URL resolves to http://backend:8000/api/v1 inside Docker (server-side Python call)
             API_BASE_URL = os.environ.get("API_BASE_URL", "http://localhost:8000/api/v1")
             url = f"{API_BASE_URL}/agents/search"
             headers = {"Authorization": f"Bearer {jwt}", "Content-Type": "application/json"}
-            
+
             try:
                 response = requests.post(url, headers=headers, json={"query": query}, stream=True, timeout=30)
                 if response.status_code == 200:
                     client = SSEClient(response)
-                    
-                    # We create placeholders for streaming
-                    st.markdown("### Sources")
+
+                    st.markdown("<div class='nova-panel-title'>Sources</div>", unsafe_allow_html=True)
                     sources_placeholder = st.empty()
-                    st.markdown("### Answer")
+                    st.markdown("<div class='nova-panel-title' style='margin-top:16px;'>Answer</div>", unsafe_allow_html=True)
                     answer_placeholder = st.empty()
-                    
+
                     full_answer = ""
                     for event in client.events():
                         if event.event == "metadata":
@@ -99,8 +95,8 @@ def render_search():
                             answer_placeholder.markdown(full_answer)
                             st.session_state["search_result"]["answer"] = full_answer
                             break
-                            
-                    st.rerun() # Refresh to show the result_card instead
+
+                    st.rerun()
                 else:
                     st.error(f"Search failed: {response.status_code}")
             except Exception as e:
@@ -108,8 +104,12 @@ def render_search():
 
     if st.session_state["search_result"]:
         render_result_card(st.session_state["search_result"])
-
-    st.markdown("</div>", unsafe_allow_html=True)
+    elif not query:
+        with st.container(border=True):
+            st.markdown(
+                "<div style='text-align:center; color:var(--text-muted); padding: 48px 16px; font-size:14px;'>Enter a question below to search live sources and inspect citations</div>",
+                unsafe_allow_html=True,
+            )
 
 
 render_search()

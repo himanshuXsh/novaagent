@@ -7,46 +7,64 @@ def apply_plotly_theme(fig):
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color="#94A3B8"),
-        margin=dict(l=0, r=0, t=30, b=0),
-        xaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.05)", zeroline=False),
-        yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.05)", zeroline=False),
+        font=dict(family="JetBrains Mono, monospace", size=11, color="#85858B"),
+        margin=dict(l=8, r=8, t=12, b=8),
+        height=280,
+        xaxis=dict(
+            showgrid=False,
+            zeroline=False,
+            linecolor="rgba(237,237,237,0.08)",
+            tickfont=dict(color="#85858B", size=11),
+        ),
+        yaxis=dict(
+            showgrid=True,
+            gridcolor="rgba(237,237,237,0.06)",
+            zeroline=False,
+            rangemode="tozero",
+            tickfont=dict(color="#85858B", size=11),
+        ),
+        hoverlabel=dict(
+            bgcolor="#19191B",
+            bordercolor="rgba(237,237,237,0.14)",
+            font=dict(family="JetBrains Mono, monospace", size=12, color="#EDEDED"),
+        ),
     )
     return fig
 
+
 def render_usage_chart(data):
     if not data:
-        st.info("No usage data available for the last 30 days.")
+        st.markdown(
+            "<div style='color: var(--text-muted); font-size: 13px; padding: 24px 0;'>No credit usage recorded in the last 30 days</div>",
+            unsafe_allow_html=True,
+        )
         return
-        
-    df = pd.DataFrame(data)
-    
-    fig = px.line(
-        df, x="date", y="used", 
-        title="Credit Usage (30 Days)",
-        color_discrete_sequence=["#4F7DF3"]
-    )
-    
-    # Fill under the line
-    fig.update_traces(fill='tozeroy', fillcolor="rgba(79, 125, 243, 0.1)")
-    
-    fig = apply_plotly_theme(fig)
-    st.plotly_chart(fig, width='stretch', config={'displayModeBar': False})
 
-def render_distribution_chart(data):
-    if not data:
-        st.info("No agent distribution data available.")
-        return
-        
     df = pd.DataFrame(data)
-    
-    fig = px.pie(
-        df, values="count", names="agent",
-        title="Agent Distribution",
-        hole=0.6,
-        color_discrete_sequence=["#4F7DF3", "#6D5EF7", "#22C55E", "#F59E0B"]
-    )
-    
+    df["date_str"] = pd.to_datetime(df["date"]).dt.strftime("%b %d")
+
+    if len(df) == 1:
+        fig = px.bar(
+            df,
+            x="date_str",
+            y="used",
+            color_discrete_sequence=["#3B82F6"],
+        )
+        fig.update_traces(width=0.25, marker_line_width=0)
+    else:
+        fig = px.line(
+            df,
+            x="date_str",
+            y="used",
+            color_discrete_sequence=["#3B82F6"],
+        )
+        fig.update_traces(
+            line=dict(width=2, shape="spline"),
+            fill="tozeroy",
+            fillcolor="rgba(59, 130, 246, 0.10)",
+        )
+
     fig = apply_plotly_theme(fig)
-    fig.update_traces(textposition='inside', textinfo='percent+label', showlegend=False)
-    st.plotly_chart(fig, width='stretch', config={'displayModeBar': False})
+    fig.update_xaxes(title_text="", type="category")
+    fig.update_yaxes(title_text="")
+    st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
